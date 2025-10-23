@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat App – Login / Register</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <div id="auth-container">
+    <h1>Welcome to Chat-App</h1>
+
+    <div id="login-section">
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+      <button id="loginBtn">Login</button>
+      <p id="loginError" class="error"></p>
+    </div>
+
+    <div id="register-section">
+      <h2>Register</h2>
+      <input type="text" id="regUsername" placeholder="Username" />
+      <input type="password" id="regPassword" placeholder="Password" />
+      <button id="registerBtn">Register</button>
+      <p id="registerError" class="error"></p>
+    </div>
+
+    <p id="authStatus"></p>
+  </div>
+
+  <script>
+    const auth = firebase.auth();
+    const dbRef = firebase.database().ref();
+
+    // Helper to create a new user entry in database
+    function createUserRecord(username, password) {
+      const userData = {
+        password: password,
+        rank: "newbie",
+        credits: 0,
+        status: {
+          banned: false,
+          muted: false,
+          level: 0
+        },
+        items: {
+          mute: 0,
+          ban: 0,
+          kick: 0,
+          unmute: 0,
+          unban: 0
+        }
+      };
+      return dbRef.child("users").child(username).set(userData);
+    }
+
+    document.getElementById("registerBtn").onclick = () => {
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      if (!username || !password) {
+        document.getElementById("registerError").innerText = "Enter username & password";
+        return;
+      }
+      // check if username taken
+      dbRef.child("users").child(username).get().then(snapshot => {
+        if (snapshot.exists()) {
+          document.getElementById("registerError").innerText = "Username already exists";
+        } else {
+          createUserRecord(username, password).then(() => {
+            document.getElementById("authStatus").innerText = "Registration successful — please login.";
+          }).catch(err => {
+            document.getElementById("registerError").innerText = "Error: "+err.message;
+          });
+        }
+      });
+    };
+
+    document.getElementById("loginBtn").onclick = () => {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!username || !password) {
+        document.getElementById("loginError").innerText = "Enter username & password";
+        return;
+      }
+      dbRef.child("users").child(username).get().then(snapshot => {
+        if (!snapshot.exists()) {
+          document.getElementById("loginError").innerText = "User not found";
+        } else {
+          const data = snapshot.val();
+          if (data.password === password) {
+            // set session
+            localStorage.setItem("chatUser", username);
+            localStorage.setItem("chatRank", data.rank);
+            // track login time for credits
+            localStorage.setItem("loginTime", Date.now());
+            window.location = "dashboard.html";
+          } else {
+            document.getElementById("loginError").innerText = "Wrong password";
+          }
+        }
+      });
+    };
+  </script>
+</body>
+</html>
