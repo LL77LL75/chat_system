@@ -70,26 +70,17 @@
 
     document.getElementById('rooms-section').querySelector('h2').innerText += ` (User: ${currentUser} / Rank: ${currentRank})`;
 
-    // Show admin controls based on rank
     if (['admin','high','core'].includes(currentRank)) {
       adminRoomControls.classList.remove('hidden');
     }
-    if (['admin','high','core'].includes(currentRank)) {
-      moderationPanel.classList.remove('hidden');
-    }
 
-    // Toggle account menu
     accountBtn.onclick = () => accountMenu.classList.toggle('hidden');
-
-    // Logout
     logoutBtn.onclick = () => {
       localStorage.removeItem('chatUser');
       localStorage.removeItem('chatRank');
-      localStorage.removeItem('loginTime');
       window.location = 'index.html';
     };
 
-    // Settings (change username)
     settingsBtn.onclick = () => {
       const newName = prompt('Enter new username:', currentUser);
       if (newName && newName !== currentUser) {
@@ -107,7 +98,6 @@
       }
     };
 
-    // Create / Join Room
     createRoomBtn.onclick = () => {
       const code = newRoomCodeInput.value.trim();
       if (!code) return;
@@ -116,13 +106,12 @@
         if (snapshot.exists()) {
           window.location = `chat.html?room=${encodeURIComponent(code)}`;
         } else {
-          roomRef.set({ createdBy: currentUser, bans: [], mutes: [], messages: {} })
+          roomRef.set({ createdBy: currentUser, messages: [], bans: [], mutes: [] })
             .then(() => window.location = `chat.html?room=${encodeURIComponent(code)}`);
         }
       });
     };
 
-    // Delete Room (admins allowed)
     deleteRoomBtn.onclick = () => {
       if (['admin','high','core'].includes(currentRank)) {
         const code = newRoomCodeInput.value.trim();
@@ -137,14 +126,13 @@
       }
     };
 
-    // Load rooms list
     dbRef.child('rooms').on('value', snapshot => {
       const rooms = snapshot.val() || {};
       roomListEl.innerHTML = '';
       Object.keys(rooms).forEach(code => {
         const li = document.createElement('li');
         const btn = document.createElement('button');
-        btn.innerText = code;
+        btn.innerText = `Join ${code}`;
         btn.onclick = () => window.location = `chat.html?room=${encodeURIComponent(code)}`;
         li.appendChild(btn);
         roomListEl.appendChild(li);

@@ -1,4 +1,4 @@
-// Firebase configuration
+// firebase-config.js
 const firebaseConfig = {
   apiKey: "AIzaSyCY5_krGDfHcp4ZmUe5RXo7BaKYUQwAM8E",
   authDomain: "chat-app-6767.firebaseapp.com",
@@ -9,7 +9,5 @@ const firebaseConfig = {
   appId: "1:705833150639:web:618339099f129a4ccacc5a",
   measurementId: "G-3P9WH9S08E"
 };
-
-// Initialize Firebase
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
